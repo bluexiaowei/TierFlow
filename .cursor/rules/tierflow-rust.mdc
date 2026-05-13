@@ -1,0 +1,25 @@
+---
+description: TierFlow Tauri/Rust 后端与配置命令
+globs: src-tauri/**/*.rs
+alwaysApply: false
+---
+
+# Rust / Tauri
+
+## 布局
+
+- **`lib.rs`**：`#[tauri::command]`、EasyTier 子进程状态、`invoke_handler` 注册。
+- **`config.rs`**：`tierflow.toml` 的发现、解析、`TierflowFormFields` / `TomlDoc` 存取、`resolve_*`。
+
+## API 契约
+
+- 通过 Tauri 暴露给前端的结构体字段与前端 **`invoke`** 参数使用 **`serde(rename_all = "camelCase")`**（与 `TierflowFormFields` 等一致）。
+
+## 依赖与错误
+
+- 配置路径与 IO：优先 **`anyhow::Context`**，在命令边界 `.map_err(|e| e.to_string())` 返回给前端。
+- 改动 `Cargo.toml` 后需在 `src-tauri` 下 **`cargo check`**。
+
+## subprocess
+
+- 启动命令构造见 [`easytier/runner.rs`](src-tauri/src/easytier/runner.rs)：使用 `--config-file`，解析二进制路径时兼顾 Windows 默认安装目录。

@@ -1,0 +1,21 @@
+---
+description: TierFlow 前端（React/CSS）— 设计令牌与 tf- 组件规范
+globs: src-web/**/*
+alwaysApply: false
+---
+
+# 前端 UI
+
+## 必读
+
+修改界面或样式前，阅读 [`src-web/ui/UI_CONVENTIONS.md`](src-web/ui/UI_CONVENTIONS.md)。
+
+## 硬性约定
+
+- **颜色与间距**：只用 `src-web/ui/tokens.css` 里的 **`--tf-*`** 变量；禁止在组件或随意选择器里硬编码 hex/魔法数字（新需求先加变量）。
+- **类名**：沿用 **`tf-` 前缀**（见 [`src-web/App.css`](src-web/App.css)）。新块用 `.tf-panel`；主按钮 `.tf-btn.tf-btn--primary`；次要 `.tf-btn.tf-btn--ghost`。
+- **入口样式**：在 [`App.tsx`](src-web/App.tsx) 中 `import "./App.css"`；`App.css` 首行 `@import "./ui/tokens.css"`，勿从多个入口重复引入 tokens。
+
+## 代码与字体
+
+- 内联代码、路径：`className="tf-inline-code"`；整块路径：`tf-code-block`。TOML 编辑区：`textarea.tf-textarea`。

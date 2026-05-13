@@ -1,0 +1,25 @@
+---
+description: TierFlow 项目范围、EasyTier 集成与通用约定
+alwaysApply: true
+---
+
+# TierFlow 项目
+
+## 技术栈
+
+- 桌面端：**Tauri v2**（[`src-tauri/`](src-tauri/)）+ **React + Vite**（[`src-web/`](src-web/)）。
+- **EasyTier**：通过子进程调用已安装的 `easytier-core`（`--config-file`），不要默认拉取 `easytier` Git crate（避免 Windows 上 protoc/7z/LLVM 链）。
+
+## 配置
+
+- [`tierflow.toml`](tierflow.toml) 自 **当前工作目录向上** 逐级查找（见 [`src-tauri/src/config.rs`](src-tauri/src/config.rs) 的 `discover_tierflow_toml_path`）。
+- `[tierflow]` 内路径相对 **tierflow.toml 所在目录** 解析。
+
+## 交流与 Git
+
+- 与用户说明、**commit message** 使用**中文**（用户要求）。
+- 改动保持聚焦：不按用户要求不扩 scope、不做无关重构。
+
+## 指引文档
+
+- 前端 UI 令牌与类名：先读 [`src-web/ui/UI_CONVENTIONS.md`](src-web/ui/UI_CONVENTIONS.md) 与 [`src-web/ui/tokens.css`](src-web/ui/tokens.css)。
