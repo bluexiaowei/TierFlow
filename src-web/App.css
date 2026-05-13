@@ -16,12 +16,128 @@
 
 .container {
   margin: 0 auto;
-  max-width: 640px;
+  max-width: 720px;
   padding: 2rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   text-align: left;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  margin-bottom: 0.25rem;
+}
+
+.tab {
+  background: transparent;
+  border: none;
+  border-radius: 8px 8px 0 0;
+  box-shadow: none;
+  padding: 0.5rem 1rem;
+  opacity: 0.75;
+  font-weight: 600;
+}
+
+.tab:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.tab.active {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.panel {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.05rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.field.block {
+  display: block;
+}
+
+.field input,
+.toml-editor {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background: #fff;
+  color: inherit;
+}
+
+.toml-editor {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  resize: vertical;
+  min-height: 12rem;
+}
+
+.path-readonly,
+.path-inline {
+  display: block;
+  word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  margin: 0.25rem 0 0 0;
+  padding: 0.35rem 0.5rem;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 6px;
+}
+
+.path-inline {
+  display: inline;
+  margin-left: 0.35rem;
+  padding: 0.15rem 0.4rem;
+}
+
+.muted {
+  color: rgba(0, 0, 0, 0.55);
+  margin: 0;
+}
+
+.subtle.hint {
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.small {
+  font-size: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.warn-label {
+  color: #b06000;
+  font-weight: 500;
+}
+
+.success {
+  color: #1b5e20;
+  margin: 0.5rem 0 0 0;
+  font-weight: 500;
 }
 
 .hint code {
@@ -119,5 +235,42 @@ button:disabled {
 
   .error {
     color: #ff8a80;
+  }
+
+  .muted {
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .tabs {
+    border-bottom-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .tab.active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .panel {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .field input,
+  .toml-editor {
+    background: #1a1a1a;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #f0f0f0;
+  }
+
+  .path-readonly,
+  .path-inline {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .warn-label {
+    color: #ffcc80;
+  }
+
+  .success {
+    color: #a5d6a7;
   }
 }

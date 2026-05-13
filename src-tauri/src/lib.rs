@@ -12,6 +12,8 @@ use tokio::process::Child;
 use tokio::sync::Mutex;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
+use crate::config::TierflowFormFields;
+
 struct EasyTierState {
     runner: Mutex<Option<Child>>,
 }
@@ -104,6 +106,59 @@ fn tierflow_bootstrap_info() -> Result<TierflowBootstrapInfo, String> {
     })
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ConfigEditorLoaded {
+    tierflow_file: String,
+    tierflow: TierflowFormFields,
+    easytier_resolved_path: String,
+    easytier_file_exists: bool,
+    easytier_toml: Option<String>,
+}
+
+#[tauri::command]
+fn config_load_editor() -> Result<ConfigEditorLoaded, String> {
+    let path = config::discover_tierflow_toml_path().map_err(|e| e.to_string())?;
+    let doc = config::load_tierflow_doc(&path).map_err(|e| e.to_string())?;
+    let resolved = config::resolve_tierflow_toml(&path).map_err(|e| e.to_string())?;
+    let exists = resolved.easytier_config_path.exists();
+    let easytier_toml = if exists {
+        Some(
+            std::fs::read_to_string(&resolved.easytier_config_path)
+                .map_err(|e| format!("读取 EasyTier 配置: {e}"))?,
+        )
+    } else {
+        None
+    };
+    Ok(ConfigEditorLoaded {
+        tierflow_file: path.display().to_string(),
+        tierflow: (&doc).into(),
+        easytier_resolved_path: resolved.easytier_config_path.display().to_string(),
+        easytier_file_exists: exists,
+        easytier_toml,
+    })
+}
+
+#[tauri::command]
+fn config_save_tierflow(tierflow: TierflowFormFields) -> Result<(), String> {
+    if tierflow.easytier_config_path.trim().is_empty() {
+        return Err("EasyTier 配置路径不能为空".into());
+    }
+    let path = config::discover_tierflow_toml_path().map_err(|e| e.to_string())?;
+    let doc = tierflow.to_doc();
+    config::save_tierflow_doc(&path, &doc).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn config_save_easytier(content: String) -> Result<(), String> {
+    let resolved = config::resolve_default_tierflow().map_err(|e| e.to_string())?;
+    if let Some(parent) = resolved.easytier_config_path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("创建目录失败: {e}"))?;
+    }
+    std::fs::write(&resolved.easytier_config_path, content.as_bytes())
+        .map_err(|e| format!("写入 EasyTier 配置失败: {e}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let _ = tracing_subscriber::registry()
@@ -123,6 +178,9 @@ pub fn run() {
             stop_easytier,
             easytier_started,
             tierflow_bootstrap_info,
+            config_load_editor,
+            config_save_tierflow,
+            config_save_easytier,
         ])
         .run(tauri::generate_context!())
         .expect("error while running TierFlow");
