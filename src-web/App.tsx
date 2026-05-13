@@ -1,3 +1,7 @@
+/**
+ * TierFlow 主界面。
+ * 样式类名统一为 `tf-*`；设计令牌见 `src-web/ui/tokens.css`，约定见 `src-web/ui/UI_CONVENTIONS.md`。
+ */
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
@@ -133,19 +137,38 @@ function App() {
     }
   }
 
+  function configAlertClass(): string {
+    if (!configMsg) return "tf-alert";
+    return configMsg.startsWith("已保存")
+      ? "tf-alert tf-alert--success"
+      : "tf-alert tf-alert--error";
+  }
+
   return (
-    <main className="container">
-      <nav className="tabs" aria-label="主标签">
+    <main className="tf-shell">
+      <header className="tf-brand-bar">
+        <div className="tf-brand-mark" aria-hidden />
+        <div className="tf-brand-text">
+          <h1 className="tf-brand-title">TierFlow</h1>
+          <p className="tf-brand-sub">EasyTier 策略与启动 companion</p>
+        </div>
+      </header>
+
+      <nav className="tf-tabs" aria-label="主导航">
         <button
           type="button"
-          className={tab === "overview" ? "tab active" : "tab"}
+          role="tab"
+          aria-selected={tab === "overview"}
+          className={tab === "overview" ? "tf-tab tf-tab--active" : "tf-tab"}
           onClick={() => setTab("overview")}
         >
           运行概览
         </button>
         <button
           type="button"
-          className={tab === "config" ? "tab active" : "tab"}
+          role="tab"
+          aria-selected={tab === "config"}
+          className={tab === "config" ? "tf-tab tf-tab--active" : "tf-tab"}
           onClick={() => setTab("config")}
         >
           配置编辑
@@ -153,59 +176,104 @@ function App() {
       </nav>
 
       {tab === "overview" && (
-        <>
-          <h1>TierFlow</h1>
-          <p className="hint">
-            应用自当前目录向上查找 <code>tierflow.toml</code>，并调用{" "}
-            <code>easytier-core</code>。详细路径请见「配置编辑」。
-          </p>
+        <div className="tf-stack">
+          <div className="tf-intro">
+            <h2 className="tf-page-title">连接与进程</h2>
+            <p className="tf-lede">
+              自当前目录向上查找{" "}
+              <code className="tf-inline-code">tierflow.toml</code>，并启动子进程{" "}
+              <code className="tf-inline-code">easytier-core</code>。路径与二进制解析规则见「配置编辑」。
+            </p>
+          </div>
+
           {bootstrap && (
-            <dl className="paths">
-              <dt>tierflow.toml</dt>
-              <dd>{bootstrap.tierflowFile}</dd>
-              <dt>EasyTier 配置（解析后）</dt>
-              <dd>{bootstrap.easytierConfig}</dd>
-              <dt>easytier-core</dt>
-              <dd>{bootstrap.easytierBinary}</dd>
-            </dl>
+            <section className="tf-panel">
+              <h3 className="tf-panel__title">当前解析结果</h3>
+              <dl className="tf-kv">
+                <dt>tierflow.toml</dt>
+                <dd>{bootstrap.tierflowFile}</dd>
+                <dt>EasyTier 配置（解析后）</dt>
+                <dd>{bootstrap.easytierConfig}</dd>
+                <dt>easytier-core</dt>
+                <dd>{bootstrap.easytierBinary}</dd>
+              </dl>
+            </section>
           )}
-          <div className="row actions">
-            <button type="button" onClick={() => void refreshBootstrap()}>
-              刷新
+
+          <div className="tf-status-row">
+            <span
+              className={
+                running ? "tf-badge tf-badge--running" : "tf-badge"
+              }
+              aria-live="polite"
+            >
+              {running ? "运行中" : "已停止"}
+            </span>
+            <p className="tf-status-label">
+              按需 <strong>刷新</strong> 以同步磁盘上的配置。
+            </p>
+          </div>
+
+          <div className="tf-actions">
+            <button
+              type="button"
+              className="tf-btn tf-btn--ghost"
+              onClick={() => void refreshBootstrap()}
+            >
+              刷新信息
             </button>
-            <button type="button" disabled={running} onClick={() => void start()}>
+            <button
+              type="button"
+              className="tf-btn tf-btn--primary"
+              disabled={running}
+              onClick={() => void start()}
+            >
               启动 EasyTier
             </button>
-            <button type="button" disabled={!running} onClick={() => void stop()}>
+            <button
+              type="button"
+              className="tf-btn"
+              disabled={!running}
+              onClick={() => void stop()}
+            >
               停止
             </button>
           </div>
-          <p className="status">状态：{running ? "运行中" : "未运行"}</p>
-          {message && <p className="error">{message}</p>}
-        </>
+
+          {message ? (
+            <p className="tf-alert tf-alert--error" role="alert">
+              {message}
+            </p>
+          ) : null}
+        </div>
       )}
 
       {tab === "config" && (
-        <>
-          <h1>配置编辑</h1>
-          <p className="hint subtle">
-            修改「TierFlow」会写入 <code>tierflow.toml</code>（保存后注释可能被移除）。
-            「EasyTier」为完整 TOML 文本；若更改了上方的 EasyTier
-            文件路径，请先保存 TierFlow，再保存 EasyTier。
-          </p>
+        <div className="tf-stack">
+          <div className="tf-intro">
+            <h2 className="tf-page-title">配置编辑</h2>
+            <p className="tf-lede">
+              「TierFlow」保存为根目录{" "}
+              <code className="tf-inline-code">tierflow.toml</code>{" "}
+              （保存后原注释可能被移除）。修改 EasyTier 路径后请先保存 TierFlow，再保存 EasyTier 正文。
+            </p>
+          </div>
 
-          {configLoading && <p className="muted">正在加载…</p>}
+          {configLoading ? (
+            <p className="tf-muted">正在加载…</p>
+          ) : null}
 
-          {!configLoading && editor && (
+          {!configLoading && editor ? (
             <>
-              <section className="panel">
-                <h2>tierflow.toml</h2>
-                <p className="muted small">文件路径（只读）</p>
-                <code className="path-readonly">{editor.tierflowFile}</code>
+              <section className="tf-panel">
+                <h3 className="tf-panel__title">tierflow.toml</h3>
+                <p className="tf-muted tf-muted--tight">配置文件位置（只读）</p>
+                <code className="tf-code-block">{editor.tierflowFile}</code>
 
-                <label className="field">
-                  EasyTier 配置路径
+                <label className="tf-field">
+                  <span className="tf-field__label">EasyTier 配置路径</span>
                   <input
+                    className="tf-input"
                     type="text"
                     value={easytierPathInput}
                     onChange={(e) => setEasytierPathInput(e.target.value)}
@@ -214,9 +282,12 @@ function App() {
                   />
                 </label>
 
-                <label className="field">
-                  easytier-core 可执行文件（可选）
+                <label className="tf-field">
+                  <span className="tf-field__label">
+                    easytier-core 可执行文件（可选）
+                  </span>
                   <input
+                    className="tf-input"
                     type="text"
                     value={coreBinInput}
                     onChange={(e) => setCoreBinInput(e.target.value)}
@@ -225,59 +296,75 @@ function App() {
                   />
                 </label>
 
-                <div className="row actions">
-                  <button type="button" onClick={() => void loadEditor()}>
+                <div className="tf-actions tf-actions--spaced">
+                  <button
+                    type="button"
+                    className="tf-btn tf-btn--ghost"
+                    onClick={() => void loadEditor()}
+                  >
                     重新加载
                   </button>
-                  <button type="button" onClick={() => void saveTierflowToml()}>
-                    保存 TierFlow 配置
+                  <button
+                    type="button"
+                    className="tf-btn tf-btn--primary"
+                    onClick={() => void saveTierflowToml()}
+                  >
+                    保存 TierFlow
                   </button>
                 </div>
               </section>
 
-              <section className="panel">
-                <h2>EasyTier 实例配置（TOML）</h2>
-                <p className="muted small">
-                  解析后写入路径（只读）：
-                  <code className="path-inline">{editor.easytierResolvedPath}</code>
-                  {!editor.easytierFileExists && (
-                    <span className="warn-label"> （当前文件不存在，保存时将创建）</span>
-                  )}
+              <section className="tf-panel">
+                <h3 className="tf-panel__title">EasyTier 实例（TOML 全文）</h3>
+                <p className="tf-muted tf-muted--block">
+                  写入路径（解析后只读）：
+                  <code className="tf-inline-code">
+                    {editor.easytierResolvedPath}
+                  </code>
+                  {!editor.easytierFileExists ? (
+                    <span className="tf-warn-text">
+                      {" "}
+                      · 文件尚不存在，保存时将创建
+                    </span>
+                  ) : null}
                 </p>
 
-                <label className="field block">
+                <label className="tf-field tf-field--stretch">
                   <textarea
-                    className="toml-editor"
+                    className="tf-textarea"
                     value={easytierToml}
                     onChange={(e) => setEasytierToml(e.target.value)}
                     rows={18}
                     spellCheck={false}
+                    aria-label="EasyTier TOML"
                   />
                 </label>
 
-                <div className="row actions">
-                  <button type="button" onClick={() => void saveEasytierToml()}>
+                <div className="tf-actions">
+                  <button
+                    type="button"
+                    className="tf-btn tf-btn--primary"
+                    onClick={() => void saveEasytierToml()}
+                  >
                     保存 EasyTier 配置
                   </button>
                 </div>
               </section>
             </>
-          )}
+          ) : null}
 
-          {!configLoading && !editor && configMsg && (
-            <p className="error">{configMsg}</p>
-          )}
-
-          {!configLoading && editor && configMsg && (
-            <p
-              className={
-                configMsg.startsWith("已保存") ? "success" : "error"
-              }
-            >
+          {!configLoading && !editor && configMsg ? (
+            <p className="tf-alert tf-alert--error" role="alert">
               {configMsg}
             </p>
-          )}
-        </>
+          ) : null}
+
+          {!configLoading && editor && configMsg ? (
+            <p className={configAlertClass()} role="status">
+              {configMsg}
+            </p>
+          ) : null}
+        </div>
       )}
     </main>
   );
