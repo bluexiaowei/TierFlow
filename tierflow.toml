@@ -1,0 +1,5 @@
+[tierflow]
+# EasyTier 实例配置（相对本文件目录或绝对路径）。
+easytier_config_path = "configs/easytier.client.example.toml"
+# 若未安装在默认目录且不在 PATH，可取消注释：
+# easytier_core_bin = "C:/Program Files/EasyTier/easytier-core.exe"

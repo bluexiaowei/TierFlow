@@ -1,0 +1,24 @@
+# 出口节点示例：与同网络 `network_identity` 保持一致；按需开启子网代理与出口能力。
+# 与 Clash(mihomo) 同机时，需在 Phase 1 验证：`proxy_forward_by_system` / 内置 NAT / 端口 7897 SOCKS 的细节。
+
+instance_name = "tierflow-exit"
+ipv4 = "10.144.144.1/24"
+listeners = ["tcp://0.0.0.0:11010", "udp://0.0.0.0:11010"]
+
+[network_identity]
+network_name = "tierflow-demo"
+network_secret = "CHANGE_ME_SECRET"
+
+# 将虚拟网其余节点可访问的出口网段声明为可由本机代理的子网；
+# Phase 2 会使用更细的 CIDR 与系统路由分发，此为全量兜底示例。
+[[proxy_network]]
+cidr = "0.0.0.0/0"
+allow = ["tcp", "udp", "icmp"]
+
+[flags]
+enable_exit_node = true
+# 若需要将代理流量交给内核栈再走本机 SOCKS，可在验证后按需打开：
+proxy_forward_by_system = false
+
+[console_logger]
+level = "info"

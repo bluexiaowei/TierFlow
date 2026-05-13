@@ -1,0 +1,20 @@
+# 客户端示例：请修改 network_secret / peer URI / exit 虚拟 IP。
+#  schema 对齐 EasyTier 官方配置（节选），完整选项见：https://easytier.rs/en/guide/network/configurations.html
+
+instance_name = "tierflow-client"
+ipv4 = "10.144.144.2/24"
+listeners = ["tcp://0.0.0.0:11010", "udp://0.0.0.0:11010"]
+
+# 全量经由出口节点的虚拟 IPv4（与 exit 节点的 ipv4 一致）；亦可用策略路由渐进替换。
+exit_nodes = ["10.144.144.1"]
+
+[network_identity]
+network_name = "tierflow-demo"
+network_secret = "CHANGE_ME_SECRET"
+
+[[peer]]
+# 改成出口机器公网或可达地址
+uri = "tcp://YOUR_EXIT_HOST:11010"
+
+[console_logger]
+level = "info"
