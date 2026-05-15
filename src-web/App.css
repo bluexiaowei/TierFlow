@@ -34,14 +34,40 @@ body {
   min-height: 100vh;
 }
 
-/* 应用外壳 */
+/* 应用外壳：左侧纵向导航 + 主内容 */
 .tf-shell {
   margin: 0 auto;
-  max-width: var(--tf-max-width);
+  max-width: min(100%, calc(var(--tf-max-width) + 14rem));
   padding: var(--tf-space-6) var(--tf-space-4) calc(var(--tf-space-6) * 2);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--tf-space-5);
+}
+
+.tf-sidebar {
   display: flex;
   flex-direction: column;
   gap: var(--tf-space-4);
+  flex-shrink: 0;
+  width: 13.75rem;
+  position: sticky;
+  top: var(--tf-space-6);
+}
+
+.tf-shell-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-4);
+}
+
+.tf-brand-bar--sidebar {
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 0;
+  gap: var(--tf-space-2);
 }
 
 .tf-brand-bar {
@@ -80,7 +106,7 @@ body {
   color: var(--tf-text-muted);
 }
 
-/* 标签导航（分段控件） */
+/* 主导航：默认横向（分段控件）；.tf-tabs--vertical 为侧栏纵向 */
 .tf-tabs {
   display: flex;
   padding: var(--tf-space-1);
@@ -89,6 +115,11 @@ body {
   background: var(--tf-bg-surface);
   border: 1px solid var(--tf-border);
   box-shadow: var(--tf-shadow-sm);
+}
+
+.tf-tabs--vertical {
+  flex-direction: column;
+  align-self: stretch;
 }
 
 .tf-tab {
@@ -101,12 +132,18 @@ body {
   font-weight: 600;
   color: var(--tf-text-muted);
   background: transparent;
-  padding: var(--tf-space-2) var(--tf-space-4);
+  padding: var(--tf-space-2) var(--tf-space-3);
   border-radius: var(--tf-radius-md);
   transition:
     background var(--tf-transition-fast),
     color var(--tf-transition-fast),
     box-shadow var(--tf-transition-fast);
+}
+
+.tf-tabs--vertical .tf-tab {
+  flex: 0 0 auto;
+  width: 100%;
+  text-align: left;
 }
 
 .tf-tab:hover:not(:disabled) {
@@ -117,6 +154,26 @@ body {
   color: var(--tf-text);
   background: var(--tf-bg-base);
   box-shadow: var(--tf-shadow-sm);
+}
+
+@media (max-width: 520px) {
+  .tf-shell {
+    flex-direction: column;
+    gap: var(--tf-space-4);
+  }
+
+  .tf-sidebar {
+    position: static;
+    width: 100%;
+    top: auto;
+  }
+}
+
+.tf-config-subtabs {
+  align-self: flex-start;
+  width: 100%;
+  max-width: 32rem;
+  margin-bottom: var(--tf-space-1);
 }
 
 .tf-stack {
@@ -156,6 +213,31 @@ body {
   margin-bottom: var(--tf-space-2);
 }
 
+.tf-download-hint {
+  margin-block-start: var(--tf-space-4);
+}
+
+/* tierflow.toml / EasyTier TOML 只读源代码块（保留换行与空格） */
+.tf-tierflow-source {
+  margin: var(--tf-space-2) 0 0 0;
+  padding: var(--tf-space-3);
+  border-radius: var(--tf-radius-md);
+  border: 1px solid var(--tf-border);
+  background: var(--tf-bg-code);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-text-xs);
+  line-height: var(--tf-leading-snug);
+  color: var(--tf-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: min(70vh, 28rem);
+  overflow: auto;
+}
+
+.tf-tierflow-source--after-path {
+  margin-block-start: var(--tf-space-2);
+}
+
 .tf-inline-code {
   font-family: var(--tf-font-mono);
   font-size: 0.875em;
@@ -180,6 +262,70 @@ body {
   font-size: var(--tf-heading);
   font-weight: 700;
   color: var(--tf-text);
+}
+
+.tf-policy-head {
+  display: grid;
+  grid-template-columns: 1fr 7.5rem auto;
+  gap: var(--tf-space-2);
+  font-size: var(--tf-text-xs);
+  font-weight: 600;
+  color: var(--tf-text-muted);
+  margin-bottom: var(--tf-space-2);
+}
+
+.tf-policy-head__ops {
+  text-align: end;
+}
+
+.tf-policy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+}
+
+.tf-policy-row {
+  display: grid;
+  grid-template-columns: 1fr 7.5rem auto;
+  gap: var(--tf-space-2);
+  align-items: center;
+}
+
+.tf-policy-row__remove {
+  padding-inline: var(--tf-space-3);
+}
+
+.tf-field--inline-probe {
+  margin-block-start: var(--tf-space-4);
+}
+
+.tf-policy-probe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-2);
+  align-items: center;
+}
+
+.tf-policy-probe .tf-input {
+  flex: 1 1 12rem;
+  min-width: 8rem;
+}
+
+@media (max-width: 520px) {
+  .tf-policy-head {
+    display: none;
+  }
+
+  .tf-policy-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-policy-row__remove {
+    justify-self: start;
+  }
 }
 
 /* 路径 / 术语列表 */
@@ -352,6 +498,42 @@ body {
 
 .tf-field--stretch {
   display: flex;
+}
+
+.tf-field__label--inline {
+  flex: 1;
+  color: var(--tf-text-secondary);
+}
+
+.tf-field--checkbox-row {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--tf-space-2);
+  margin-top: 0;
+}
+
+.tf-field--checkbox-row > input[type="checkbox"] {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.tf-dnsgeo-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  padding: var(--tf-space-3);
+  margin-top: var(--tf-space-3);
+  border-radius: var(--tf-radius-md);
+  border: 1px solid var(--tf-border);
+  background: var(--tf-bg-surface);
+}
+
+.tf-dnsgeo-block .tf-field.tf-field--checkbox-row {
+  margin-top: 0;
+}
+
+.tf-dnsgeo-block > .tf-field:not(.tf-field--checkbox-row) {
+  margin-top: 0;
 }
 
 .tf-field--stretch > .tf-textarea {

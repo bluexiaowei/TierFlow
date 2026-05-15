@@ -3,3 +3,12 @@
 easytier_config_path = "configs/easytier.client.example.toml"
 # 若未安装在默认目录且不在 PATH，可取消注释：
 # easytier_core_bin = "C:/Program Files/EasyTier/easytier-core.exe"
+
+# 以下为可选分流策略示例（解除注释并「保存 TierFlow」后写入磁盘）：
+# [tierflow.policy]
+# # 安装系统静态路由时的 IPv4 下一跳（与 proxy 规则的 CIDR 配合使用）
+# # route_gateway = "10.144.144.1"
+#
+# [[tierflow.policy.rules]]
+# cidr = "10.144.144.0/24"
+# action = "proxy"
